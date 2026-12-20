@@ -1,13 +1,11 @@
-// main.cpp - Yousra: Integration
-// Pipeline: Lexer -> Parser -> Semantic -> CodeGen -> Interpreter
 #include <fstream>
 #include <iostream>
 #include <string>
 #include <vector>
 
 #ifdef _WIN32
-// declared by hand: including <windows.h> clashes with our own names
 extern "C" __declspec(dllimport) int __stdcall SetConsoleOutputCP(unsigned int);
+extern "C" __declspec(dllimport) int __stdcall SetConsoleCP(unsigned int);
 #endif
 
 #include "codegen.h"
@@ -18,7 +16,8 @@ extern "C" __declspec(dllimport) int __stdcall SetConsoleOutputCP(unsigned int);
 #include "semantic.h"
 #include "symbol_table.h"
 
-// Converts Yousef's Stmt into the Statement format that Santa's analyzer uses.
+using namespace std;
+
 static Statement toStatement(const Stmt& s, int line) {
     Statement st;
     st.line = line;
@@ -44,102 +43,102 @@ static Statement toStatement(const Stmt& s, int line) {
         }
         st.operands.push_back(op);
     }
+
     return st;
 }
 
 int main(int argc, char* argv[]) {
 #ifdef _WIN32
-    SetConsoleOutputCP(65001);   // show Arabic correctly
+    SetConsoleOutputCP(65001);
+    SetConsoleCP(65001);
 #endif
 
-    // 1) Read the source: from a file if given, otherwise from the console.
-    std::ifstream file;
-    std::istream* in = &std::cin;
+    ifstream file;
+    istream* in = &cin;
     bool showIR = false;
 
     for (int i = 1; i < argc; i++) {
-        std::string arg = argv[i];
+        string arg = argv[i];
         if (arg == "--ir") {
             showIR = true;
         } else {
             file.open(arg);
             if (!file) {
-                std::cerr << "Error: cannot open file: " << arg << "\n";
+                cerr << "Error: cannot open file: " << arg << "\n";
                 return 1;
             }
             in = &file;
         }
     }
 
-    // 2) Lexer + Parser, line by line.
-    std::vector<Stmt> stmts;
-    std::vector<int> lineNumbers;
+    vector<Stmt> stmts;
+    vector<int> lineNumbers;
     bool hadError = false;
-    std::string line;
+    string line;
     int lineNo = 0;
 
-    while (std::getline(*in, line)) {
+    while (getline(*in, line)) {
         lineNo++;
-        // remove UTF-8 BOM on the first line
         if (lineNo == 1 && line.size() >= 3 && line.compare(0, 3, "\xEF\xBB\xBF") == 0) {
             line = line.substr(3);
         }
         line = trim(line);
         if (line.empty()) continue;
+        if (line == "END" || line == "end") break;
 
         try {
-            std::vector<Token> tokens = tokenize(line);
+            vector<Token> tokens = tokenize(line);
             Stmt s = parseLine(tokens);
             stmts.push_back(s);
             lineNumbers.push_back(lineNo);
+            if (s.kind == StmtKind::HALT) {
+                break;
+            }
         } catch (const CompileError& e) {
-            std::cerr << "Line " << lineNo << ": " << e.message << "\n";
+            cerr << "Line " << lineNo << ": " << e.message << "\n";
             hadError = true;
-        } catch (const std::exception& e) {
-            std::cerr << "Line " << lineNo << ": " << e.what() << "\n";
+        } catch (const exception& e) {
+            cerr << "Line " << lineNo << ": " << e.what() << "\n";
             hadError = true;
-        } catch (const std::string& e) {
-            std::cerr << "Line " << lineNo << ": " << e << "\n";
+        } catch (const string& e) {
+            cerr << "Line " << lineNo << ": " << e << "\n";
             hadError = true;
         } catch (const char* e) {
-            std::cerr << "Line " << lineNo << ": " << e << "\n";
+            cerr << "Line " << lineNo << ": " << e << "\n";
             hadError = true;
         } catch (...) {
-            std::cerr << "Line " << lineNo << ": unknown error\n";
+            cerr << "Line " << lineNo << ": unknown error\n";
             hadError = true;
         }
     }
     if (hadError) return 1;
 
-    // 3) Semantic analysis (uses Oraby's symbol table).
     SymbolTable semanticTable;
     SemanticAnalyzer analyzer(semanticTable);
 
-    std::vector<Statement> program;
+    vector<Statement> program;
     for (size_t i = 0; i < stmts.size(); i++) {
         program.push_back(toStatement(stmts[i], lineNumbers[i]));
     }
 
-    std::vector<SemanticError> errors = analyzer.analyzeProgram(program);
+    vector<SemanticError> errors = analyzer.analyzeProgram(program);
     if (!errors.empty()) {
         for (const auto& e : errors) {
-            std::cerr << e.message << "\n";
+            cerr << e.message << "\n";
         }
         return 1;
     }
 
-    // 4) Code generation (Menna).
-    std::vector<Instruction> code = generateCode(stmts);
+    vector<Instruction> code = generateCode(stmts);
 
     if (showIR) {
-        std::cout << "--- Instructions ---\n";
+        cout << "--- Instructions ---\n";
         for (const auto& ins : code) {
-            std::cout << instructionToString(ins) << "\n";
+            cout << instructionToString(ins) << "\n";
         }
-        std::cout << "--- Output ---\n";
+        cout << "--- Output ---\n";
     }
 
-    // 5) Run (Yousra).
     Interpreter interpreter;
     if (!interpreter.run(code)) return 1;
 

@@ -1,5 +1,7 @@
 #include "codegen.h"
 
+using namespace std;
+
 Instruction generateInstruction(const Stmt& stmt) {
     Instruction ins;
     ins.target = stmt.target;
@@ -18,18 +20,16 @@ Instruction generateInstruction(const Stmt& stmt) {
     return ins;
 }
 
-std::vector<Instruction> generateCode(const std::vector<Stmt>& stmts) {
-    std::vector<Instruction> code;
+vector<Instruction> generateCode(const vector<Stmt>& stmts) {
+    vector<Instruction> code;
     for (const auto& s : stmts) {
         code.push_back(generateInstruction(s));
     }
     return code;
 }
 
-std::string instructionToString(const Instruction& ins) {
-    std::string second = ins.operandIsNumber
-                             ? std::to_string(ins.operandNumber)
-                             : ins.operand;
+string instructionToString(const Instruction& ins) {
+    string second = ins.operandIsNumber ? to_string(ins.operandNumber) : ins.operand;
     switch (ins.op) {
         case OpCode::DECLARE: return "DECLARE " + ins.target;
         case OpCode::MOV:     return "MOV " + ins.target + ", " + second;

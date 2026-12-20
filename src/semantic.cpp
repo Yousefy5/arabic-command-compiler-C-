@@ -1,15 +1,14 @@
-// semantic.cpp - Santa: Semantic Analysis
 #include "semantic.h"
 
-void SemanticAnalyzer::report(std::vector<SemanticError>& errors, SemanticErrorKind kind,
-                              int line, const std::string& message) {
-    errors.push_back({kind, line, "خطأ دلالي (سطر " + std::to_string(line) + "): " + message});
+using namespace std;
+
+void SemanticAnalyzer::report(vector<SemanticError>& errors, SemanticErrorKind kind,
+                               int line, const string& message) {
+    errors.push_back({kind, line, "خطأ دلالي (سطر " + to_string(line) + "): " + message});
 }
 
-// Variable must be declared AND hold a value.
-bool SemanticAnalyzer::requireUsable(const std::string& name, int line,
-                                     SemanticErrorKind kindIfBad,
-                                     std::vector<SemanticError>& errors) {
+bool SemanticAnalyzer::requireUsable(const string& name, int line,
+                                      vector<SemanticError>& errors) {
     if (!table_.isDeclared(name)) {
         report(errors, SemanticErrorKind::UndeclaredVariable, line,
                "المتغير '" + name + "' لم يتم تعريفه");
@@ -20,22 +19,21 @@ bool SemanticAnalyzer::requireUsable(const std::string& name, int line,
                "المتغير '" + name + "' ليس له قيمة بعد");
         return false;
     }
-    (void)kindIfBad;
     return true;
 }
 
 bool SemanticAnalyzer::checkOperand(const Operand& op, int line, SemanticErrorKind kindIfBad,
-                                    std::vector<SemanticError>& errors) {
+                                     vector<SemanticError>& errors) {
     if (op.isNumber) return true;
     if (op.name.empty()) {
         report(errors, kindIfBad, line, "معامل غير صالح");
         return false;
     }
-    return requireUsable(op.name, line, kindIfBad, errors);
+    return requireUsable(op.name, line, errors);
 }
 
-std::vector<SemanticError> SemanticAnalyzer::analyze(const Statement& s) {
-    std::vector<SemanticError> errors;
+vector<SemanticError> SemanticAnalyzer::analyze(const Statement& s) {
+    vector<SemanticError> errors;
 
     switch (s.type) {
     case StmtType::Declare:
@@ -60,13 +58,18 @@ std::vector<SemanticError> SemanticAnalyzer::analyze(const Statement& s) {
         } else if (!checkOperand(s.operands[0], s.line, SemanticErrorKind::InvalidAssignment, errors)) {
             ok = false;
         }
-        if (ok) table_.assign(s.target);   // placeholder: Oraby's assign may also take a value
+        if (ok) {
+            const Operand& op = s.operands[0];
+            int value = op.isNumber ? static_cast<int>(op.value)
+                                     : (table_.lookup(op.name) ? table_.lookup(op.name)->value : 0);
+            table_.assign(s.target, value);
+        }
         break;
     }
 
     case StmtType::Add:
     case StmtType::Subtract: {
-        requireUsable(s.target, s.line, SemanticErrorKind::InvalidArithmetic, errors);
+        requireUsable(s.target, s.line, errors);
         if (s.operands.size() != 1)
             report(errors, SemanticErrorKind::InvalidArithmetic, s.line, "العملية الحسابية تحتاج معاملاً واحداً");
         else
@@ -75,7 +78,7 @@ std::vector<SemanticError> SemanticAnalyzer::analyze(const Statement& s) {
     }
 
     case StmtType::Print:
-        requireUsable(s.target, s.line, SemanticErrorKind::InvalidPrint, errors);
+        requireUsable(s.target, s.line, errors);
         break;
 
     case StmtType::End:
@@ -84,8 +87,8 @@ std::vector<SemanticError> SemanticAnalyzer::analyze(const Statement& s) {
     return errors;
 }
 
-std::vector<SemanticError> SemanticAnalyzer::analyzeProgram(const std::vector<Statement>& program) {
-    std::vector<SemanticError> all;
+vector<SemanticError> SemanticAnalyzer::analyzeProgram(const vector<Statement>& program) {
+    vector<SemanticError> all;
     for (const auto& s : program) {
         auto e = analyze(s);
         all.insert(all.end(), e.begin(), e.end());

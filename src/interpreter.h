@@ -1,4 +1,3 @@
-// interpreter.h - Yousra: Interpreter
 #pragma once
 
 #include <string>
@@ -7,16 +6,17 @@
 #include "codegen.h"
 #include "symbol_table.h"
 
+using namespace std;
+
 class Interpreter {
 public:
-    // Runs the program. Returns false if an execution error happened.
-    bool run(const std::vector<Instruction>& program);
+    bool run(const vector<Instruction>& program);
 
 private:
-    SymbolTable table;   // fresh table, used only while running
+    SymbolTable table;
     bool halted = false;
 
     bool execute(const Instruction& ins);
     bool getOperandValue(const Instruction& ins, int& out);
-    bool error(const std::string& message);
+    bool error(const string& message);
 };

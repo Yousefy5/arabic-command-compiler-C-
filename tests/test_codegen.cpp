@@ -3,6 +3,8 @@
 #include "codegen.h"
 #include "test_utils.h"
 
+using namespace std;
+
 static Stmt makeStmt(StmtKind kind, const string& target = "",
                      const string& operand = "") {
     Stmt s;

@@ -5,6 +5,8 @@
 
 #include "parser.h"
 
+using namespace std;
+
 enum class OpCode {
     DECLARE,
     MOV,
@@ -16,12 +18,12 @@ enum class OpCode {
 
 struct Instruction {
     OpCode op;
-    std::string target;
-    std::string operand;
+    string target;
+    string operand;
     bool operandIsNumber = false;
     int operandNumber = 0;
 };
 
 Instruction generateInstruction(const Stmt& stmt);
-std::vector<Instruction> generateCode(const std::vector<Stmt>& stmts);
-std::string instructionToString(const Instruction& ins);
+vector<Instruction> generateCode(const vector<Stmt>& stmts);
+string instructionToString(const Instruction& ins);

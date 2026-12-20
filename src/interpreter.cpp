@@ -1,14 +1,14 @@
-// interpreter.cpp - Yousra: Interpreter
 #include "interpreter.h"
 
 #include <iostream>
 
-bool Interpreter::error(const std::string& message) {
-    std::cerr << "Execution error: " << message << "\n";
+using namespace std;
+
+bool Interpreter::error(const string& message) {
+    cerr << "Execution error: " << message << "\n";
     return false;
 }
 
-// Gets the second value of an instruction: a number, or a variable's value.
 bool Interpreter::getOperandValue(const Instruction& ins, int& out) {
     if (ins.operandIsNumber) {
         out = ins.operandNumber;
@@ -56,7 +56,7 @@ bool Interpreter::execute(const Instruction& ins) {
             int v;
             if (!getOperandValue(ins, v)) return false;
             int result = (ins.op == OpCode::ADD) ? info->value + v
-                                                 : info->value - v;
+                                                  : info->value - v;
             table.assign(ins.target, result);
             return true;
         }
@@ -69,7 +69,7 @@ bool Interpreter::execute(const Instruction& ins) {
             if (!info->initialized) {
                 return error("variable has no value: " + ins.target);
             }
-            std::cout << ins.target << " = " << info->value << "\n";
+            cout << ins.target << " = " << info->value << "\n";
             return true;
         }
 
@@ -80,7 +80,7 @@ bool Interpreter::execute(const Instruction& ins) {
     return error("unknown instruction");
 }
 
-bool Interpreter::run(const std::vector<Instruction>& program) {
+bool Interpreter::run(const vector<Instruction>& program) {
     halted = false;
     for (const auto& ins : program) {
         if (!execute(ins)) return false;
