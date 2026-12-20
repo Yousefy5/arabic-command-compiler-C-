@@ -1,6 +1,6 @@
 # Arabic Command Compiler
 
-A small compiler and interpreter an toy Arabic-keyword programming language, written in C++17. It lexes, parses, semantically checks, compiles to a tiny instruction set, and executes a program — plus a Tkinter GUI front-end for running programs without a terminal.
+A small compiler and interpreter for an Arabic-keyword programming language, written in C++17. It lexes, parses, semantically checks, compiles to a tiny instruction set, and executes a program — plus a Tkinter GUI front-end for running programs without a terminal.
 
 ## The language
 
