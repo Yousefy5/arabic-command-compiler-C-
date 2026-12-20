@@ -3,6 +3,9 @@ cmake-build-*/
 build/
 out/
 
+__pycache__/
+*.pyc
+
 *.exe
 *.o
 *.obj

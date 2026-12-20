@@ -1,16 +1,11 @@
 #include "lexer.h"
 
 #include <cctype>
-#include <set>
 
 using namespace std;
 
-namespace {
-const set<string> KEYWORDS = {"عرف", "اجمع", "اطرح", "اطبع", "انتهى"};
-}
-
 bool isKeyword(const string& word) {
-    return KEYWORDS.count(word) != 0;
+    return word == "عرف" || word == "اجمع" || word == "اطرح" || word == "اطبع" || word == "انتهى";
 }
 
 vector<Token> tokenize(const string& line) {
